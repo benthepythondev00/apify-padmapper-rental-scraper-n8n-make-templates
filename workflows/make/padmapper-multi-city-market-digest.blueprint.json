@@ -1,0 +1,112 @@
+{
+  "name": "PadMapper Multi-City Rental Market Digest (Apify)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/benthepythondev~padmapper-rental-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{YOUR_APIFY_TOKEN}}"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"locations\": [\"san-francisco-ca\", \"austin-tx\", \"toronto-on\"], \"propertyType\": \"apartments\", \"maxListings\": 25, \"includePhotos\": false, \"useApifyProxy\": true}",
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "expect": []
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "city",
+            "value": "{{2.city}}"
+          },
+          {
+            "name": "state",
+            "value": "{{2.state}}"
+          },
+          {
+            "name": "neighborhood",
+            "value": "{{2.neighborhood}}"
+          },
+          {
+            "name": "name",
+            "value": "{{2.name}}"
+          },
+          {
+            "name": "price_min",
+            "value": "{{2.price_min}}"
+          },
+          {
+            "name": "price_max",
+            "value": "{{2.price_max}}"
+          },
+          {
+            "name": "beds_min",
+            "value": "{{2.beds_min}}"
+          },
+          {
+            "name": "lead_score",
+            "value": "{{2.lead_score}}"
+          },
+          {
+            "name": "url",
+            "value": "{{2.url}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}

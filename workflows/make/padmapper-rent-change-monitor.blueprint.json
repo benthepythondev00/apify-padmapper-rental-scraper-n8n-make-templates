@@ -1,0 +1,120 @@
+{
+  "name": "PadMapper Rent Change Monitor (Apify)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/benthepythondev~padmapper-rental-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{YOUR_APIFY_TOKEN}}"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"locations\": [\"san-francisco-ca\"], \"propertyType\": \"apartments\", \"maxPrice\": 4500, \"maxListings\": 50, \"onlyChanges\": true, \"monitorId\": \"sf-apartments-watch\", \"firstRunMode\": \"emitAll\", \"includePhotos\": true, \"useApifyProxy\": true}",
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "expect": []
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "listing_id",
+            "value": "{{2.listing_id}}"
+          },
+          {
+            "name": "change_type",
+            "value": "{{2.change_type}}"
+          },
+          {
+            "name": "name",
+            "value": "{{2.name}}"
+          },
+          {
+            "name": "address",
+            "value": "{{2.address}}"
+          },
+          {
+            "name": "neighborhood",
+            "value": "{{2.neighborhood}}"
+          },
+          {
+            "name": "price_min",
+            "value": "{{2.price_min}}"
+          },
+          {
+            "name": "previous_price_min",
+            "value": "{{2.previous_price_min}}"
+          },
+          {
+            "name": "price_change_amount",
+            "value": "{{2.price_change_amount}}"
+          },
+          {
+            "name": "phone",
+            "value": "{{2.phone}}"
+          },
+          {
+            "name": "lead_score",
+            "value": "{{2.lead_score}}"
+          },
+          {
+            "name": "url",
+            "value": "{{2.url}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}

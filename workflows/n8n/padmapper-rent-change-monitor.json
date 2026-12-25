@@ -1,0 +1,157 @@
+{
+  "name": "PadMapper Rent Change Monitor (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger",
+      "name": "Every 6 Hours Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-location",
+              "name": "location",
+              "value": "san-francisco-ca",
+              "type": "string"
+            },
+            {
+              "id": "assign-type",
+              "name": "propertyType",
+              "value": "apartments",
+              "type": "string"
+            },
+            {
+              "id": "assign-max-price",
+              "name": "maxPrice",
+              "value": 4500,
+              "type": "number"
+            },
+            {
+              "id": "assign-max-listings",
+              "name": "maxListings",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "assign-monitor-id",
+              "name": "monitorId",
+              "value": "sf-apartments-watch",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-monitor",
+      "name": "Set Rent Monitor Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~padmapper-rental-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ locations: [$json.location], propertyType: $json.propertyType, maxPrice: $json.maxPrice, maxListings: $json.maxListings, onlyChanges: true, monitorId: $json.monitorId, firstRunMode: 'emitAll', includePhotos: true, useApifyProxy: true }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "node-apify-http",
+      "name": "Run PadMapper Rent Change Monitor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst rows = raw.length === 1 && Array.isArray(raw[0]) ? raw[0] : raw;\nconst listings = rows.filter((r) => r && r.listing_id);\nreturn listings.map((row) => {\n  const changeType = row.change_type || 'new';\n  const delta = row.price_change_amount ?? null;\n  return {\n    json: {\n      listing_id: row.listing_id,\n      change_type: changeType,\n      isRentDrop: changeType === 'price_changed' && Number(delta) < 0,\n      name: row.name || '',\n      address: row.address || '',\n      city: row.city || '',\n      state: row.state || '',\n      neighborhood: row.neighborhood || '',\n      price_min: row.price_min ?? null,\n      price_max: row.price_max ?? null,\n      previous_price_min: row.previous_price_min ?? null,\n      price_change_amount: delta,\n      price_change_percent: row.price_change_percent ?? null,\n      beds_min: row.beds_min ?? null,\n      phone: row.phone || '',\n      lead_score: row.lead_score ?? 0,\n      url: row.url || ''\n    }\n  };\n});"
+      },
+      "id": "node-tag-changes",
+      "name": "Tag Rent Drops & Flatten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Rent Monitor Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Rent Monitor Filters": {
+      "main": [
+        [
+          {
+            "node": "Run PadMapper Rent Change Monitor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run PadMapper Rent Change Monitor (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Tag Rent Drops & Flatten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

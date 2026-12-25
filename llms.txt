@@ -1,0 +1,20 @@
+# PadMapper Rental Scraper + Rent Change Monitor n8n & Make.com Templates (Apify)
+
+> Ready-to-import MIT-licensed n8n workflows and Make.com blueprints for PadMapper Rental Scraper + Rent Change Monitor on Apify. Automate US and Canadian rental rent-change monitoring, 0-100 lead scoring, and multi-city rent market digests without a browser or PadMapper API key.
+
+## Core Resources
+- [README](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-n8n-make-templates/blob/main/README.md): Import instructions for n8n and Make.com, quickstart snippets, live sample output, and pricing.
+- [n8n Rent Change Monitor](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-n8n-make-templates/blob/main/workflows/n8n/padmapper-rent-change-monitor.json): Scheduled 6-hour stateful rent-change monitor flagging new listings and rent drops.
+- [n8n Rental Lead Scorer](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-n8n-make-templates/blob/main/workflows/n8n/padmapper-rental-lead-scorer.json): Daily lead-scoring workflow ranking rentals by lead_score, phone, and pet policy.
+- [n8n Multi-City Market Digest](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-n8n-make-templates/blob/main/workflows/n8n/padmapper-multi-city-market-digest.json): Weekly US and Canada multi-city rent benchmark digest.
+- [Make.com Blueprints](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-n8n-make-templates/tree/main/workflows/make): Matching 3 Make.com scenario blueprints.
+- [Live Sample Response](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-n8n-make-templates/blob/main/examples/live-sample-response.json): Verified live Apify dataset output from run ciDgqnpH41U4ODWrf (dataset wrWvq0yuvcyslKogB, build 1.0.23).
+- [Apify Actor Page](https://apify.com/benthepythondev/padmapper-rental-scraper): Actor documentation, input schema, and pay-per-event pricing.
+- [Companion MIT MCP Wrapper Kit](https://github.com/benthepythondev00/apify-padmapper-rental-scraper-mcp): Zero-dependency Node.js and Python MCP stdio server.
+
+## Key Facts
+- Actor URL: https://apify.com/benthepythondev/padmapper-rental-scraper
+- REST Endpoint: POST https://api.apify.com/v2/acts/benthepythondev~padmapper-rental-scraper/run-sync-get-dataset-items?clean=true&format=json
+- Authentication: Authorization: Bearer <APIFY_TOKEN>
+- License: MIT
+- Last verified: 2026-12-25
